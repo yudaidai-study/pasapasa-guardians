@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>PASAPASA GUARDIANS — よるのこうやを まもりぬけ</title>
+<meta name="description" content="パサパサこうやの なかまたちと、よるのこうやを「いばらのカゲ」からまもりぬくウェーブサバイバル・アクションゲーム。14ひきのなかまから1ぴきえらんで出撃！">
+<meta property="og:title" content="PASAPASA GUARDIANS">
+<meta property="og:description" content="よるのこうやを まもりぬけ！ 14ひきのなかまと戦うウェーブサバイバル・アクション">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;900&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<!-- ============ TITLE ============ -->
+<div id="screen-title" class="screen">
+  <div class="title-box">
+    <div class="title-eyebrow">パサパサこうやの なかまたち</div>
+    <h1 class="title-logo"><span class="t1">PASAPASA</span><span class="t2">GUARDIANS</span></h1>
+    <div class="title-sub">— よるの こうやを まもりぬけ —</div>
+    <button id="btn-start" class="btn btn-primary btn-big">はじめる</button>
+    <div id="title-best" class="title-best"></div>
+    <div class="title-foot">CANVAS 2D ・ WEB AUDIO ・ NO LIBRARIES</div>
+  </div>
+  <button id="btn-mute-title" class="icon-btn corner-btn" title="ミュート">♪</button>
+</div>
+
+<!-- ============ CHARACTER SELECT ============ -->
+<div id="screen-select" class="screen hidden">
+  <div class="select-wrap">
+    <header class="select-head">
+      <button id="btn-back" class="btn btn-ghost">← もどる</button>
+      <h2>なかまを えらぶ</h2>
+      <div class="select-head-spacer"></div>
+    </header>
+    <div class="select-body">
+      <div id="select-grid" class="select-grid"></div>
+      <aside id="select-detail" class="detail glass">
+        <div class="detail-top">
+          <canvas id="d-portrait" width="120" height="120"></canvas>
+          <div class="detail-id">
+            <h3 id="d-name">—</h3>
+            <span id="d-type" class="type-chip">—</span>
+            <p id="d-desc" class="d-desc">—</p>
+          </div>
+        </div>
+        <div class="stat-rows">
+          <div class="stat-row"><span class="stat-label">HP</span><div class="stat-bar"><i id="bar-hp"></i></div></div>
+          <div class="stat-row"><span class="stat-label">こうげき</span><div class="stat-bar"><i id="bar-atk"></i></div></div>
+          <div class="stat-row"><span class="stat-label">はやさ</span><div class="stat-bar"><i id="bar-spd"></i></div></div>
+        </div>
+        <div class="detail-skill">
+          <div class="dk-row"><span class="dk-tag">こうげき</span><b id="d-atk-label">—</b></div>
+          <div class="dk-row"><span class="dk-tag dk-tag-sp">とくぎ</span><b id="d-skill-name">—</b><span id="d-skill-cd" class="dk-cd"></span></div>
+          <p id="d-skill-desc" class="dk-desc">—</p>
+        </div>
+        <button id="btn-go" class="btn btn-primary btn-big">しゅつげき！</button>
+      </aside>
+    </div>
+  </div>
+</div>
+
+<!-- ============ HUD ============ -->
+<div id="hud" class="hidden">
+  <div class="hud-tl glass">
+    <canvas id="hud-portrait" width="56" height="56"></canvas>
+    <div class="hud-bars">
+      <div class="hp-bar"><i id="hud-hpfill"></i><span id="hud-hptext">100</span></div>
+      <div class="xp-row"><span id="hud-lvl" class="lvl-chip">Lv.1</span><div class="xp-bar"><i id="hud-xpfill"></i></div></div>
+    </div>
+  </div>
+
+  <div class="hud-tc">
+    <div id="hud-wave" class="wave-chip glass">WAVE 1</div>
+    <div id="hud-timer" class="wave-timer"></div>
+  </div>
+
+  <div class="hud-tr">
+    <div class="score-box glass"><span class="score-label">SCORE</span><span id="hud-score" class="score-num">0</span></div>
+    <button id="btn-mute" class="icon-btn" title="ミュート">♪</button>
+    <button id="btn-pause" class="icon-btn" title="ポーズ">Ⅱ</button>
+  </div>
+
+  <div id="bossbar" class="bossbar hidden">
+    <span id="bossname">いばらのぬし</span>
+    <div class="boss-track"><i id="bossfill"></i></div>
+  </div>
+
+  <div class="hud-br">
+    <div id="dash-btn" class="act-btn">
+      <div class="act-cd" id="dash-cd"></div>
+      <span class="act-glyph">»</span>
+      <span class="act-key">SHIFT</span>
+    </div>
+    <div id="skill-btn" class="act-btn act-btn-skill">
+      <div class="act-cd" id="skill-cd"></div>
+      <span class="act-glyph" id="skill-glyph">✦</span>
+      <span class="act-key">SPACE</span>
+    </div>
+  </div>
+
+  <div id="hint" class="hint glass">移動 <b>WASD</b> ／ ダッシュ <b>SHIFT</b> ／ とくぎ <b>SPACE</b> ／ こうげきは オート</div>
+</div>
+
+<!-- ============ BANNER ============ -->
+<div id="banner" class="banner hidden">
+  <h2 id="banner-text">WAVE 1</h2>
+  <div id="banner-sub"></div>
+</div>
+
+<!-- ============ LEVEL UP ============ -->
+<div id="modal-levelup" class="modal hidden">
+  <div class="modal-box">
+    <div class="lv-title"><span class="lv-flash">LEVEL UP!</span><span class="lv-sub">パワーアップを えらぼう</span></div>
+    <div id="lv-cards" class="lv-cards"></div>
+  </div>
+</div>
+
+<!-- ============ PAUSE ============ -->
+<div id="modal-pause" class="modal hidden">
+  <div class="modal-box glass">
+    <h2 class="modal-title">PAUSE</h2>
+    <div class="modal-btns">
+      <button id="btn-resume" class="btn btn-primary">つづける</button>
+      <button id="btn-retry" class="btn">さいしょから</button>
+      <button id="btn-change" class="btn">なかまを かえる</button>
+      <button id="btn-title" class="btn btn-ghost">タイトルへ</button>
+      <button id="btn-mute-pause" class="btn btn-ghost">♪ ミュート切替</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ GAME OVER ============ -->
+<div id="modal-over" class="modal hidden">
+  <div class="modal-box glass">
+    <h2 class="modal-title over-title">RESULT</h2>
+    <div id="ov-msg" class="ov-msg">こうやの あさひが のぼった…</div>
+    <div id="ov-stats" class="ov-stats"></div>
+    <div id="ov-best" class="ov-best"></div>
+    <div class="modal-btns">
+      <button id="btn-again" class="btn btn-primary">もういちど</button>
+      <button id="btn-change2" class="btn">なかまを かえる</button>
+      <button id="btn-title2" class="btn btn-ghost">タイトルへ</button>
+    </div>
+  </div>
+</div>
+
+<script src="characters.js"></script>
+<script src="sfx.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

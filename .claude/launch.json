@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "guardians",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["-m", "http.server", "8742", "--directory", "C:\\Users\\ydd-o\\claude\\pasapasa-guardians"],
+      "port": 8742
+    }
+  ]
+}
